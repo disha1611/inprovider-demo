@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inprovider — Legal AI Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Roboto:wght@300;400;500;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons+Outlined" rel="stylesheet">
+<style>
+  :root {
+    --primary: #4BC9B5;
+    --primary-dark: #3aada0;
+    --primary-light: #7dd8c9;
+    --primary-50: rgba(75, 201, 181, 0.08);
+    --primary-100: rgba(75, 201, 181, 0.12);
+    --primary-200: rgba(75, 201, 181, 0.2);
+    --surface: #ffffff;
+    --surface-variant: #f8faf9;
+    --background: #f1f5f3;
+    --on-surface: #1a1c1e;
+    --on-surface-v: #44474a;
+    --on-surface-vv: #73777a;
+    --outline: #c4c8c6;
+    --outline-variant: #e0e3e1;
+    --error: #ba1a1a;
+    --error-bg: rgba(186, 26, 26, 0.08);
+    --success: #2e7d32;
+    --success-bg: rgba(46, 125, 50, 0.08);
+    --warning: #ed6c02;
+    --warning-bg: rgba(237, 108, 2, 0.08);
+    --info: #0288d1;
+    --info-bg: rgba(2, 136, 209, 0.08);
+    --sidebar-w: 280px;
+    --header-h: 64px;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --radius-xs: 6px;
+    --shadow-1: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+    --shadow-2: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.06);
+    --shadow-3: 0 10px 20px rgba(0,0,0,0.08), 0 3px 6px rgba(0,0,0,0.05);
+    --shadow-fab: 0 6px 16px rgba(75, 201, 181, 0.3);
+    --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Roboto', sans-serif;
+    background: var(--background);
+    color: var(--on-surface);
+    overflow: hidden;
+    height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ===== LOADING ===== */
+  .splash {
+    position: fixed; inset: 0; z-index: 9999;
+    background: var(--surface);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    transition: opacity 0.4s, visibility 0.4s;
+  }
+  .splash.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+  .splash-logo { margin-bottom: 24px; }
+  .splash-logo img { width: 160px; height: auto; }
+  .splash-bar { width: 200px; height: 4px; background: var(--outline-variant); border-radius: 2px; overflow: hidden; }
+  .splash-bar-fill { width: 0%; height: 100%; background: var(--primary); border-radius: 2px; animation: splashLoad 1s ease forwards; }
+  @keyframes splashLoad { to { width: 100%; } }
+  .splash-text { margin-top: 16px; font-size: 13px; color: var(--on-surface-vv); }
+
+  /* ===== LOGIN ===== */
+  .login-screen {
+    width: 100vw; height: 100vh;
+    display: flex; background: var(--surface);
+  }
+  .login-left {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #f0faf7 0%, #e8f7f3 50%, #dff3ef 100%);
+    position: relative; overflow: hidden;
+  }
+  .login-left::before {
+    content: ''; position: absolute; width: 600px; height: 600px;
+    border-radius: 50%; background: var(--primary); opacity: 0.04;
+    top: -200px; right: -200px;
+  }
+  .login-left::after {
+    content: ''; position: absolute; width: 400px; height: 400px;
+    border-radius: 50%; background: var(--primary); opacity: 0.03;
+    bottom: -100px; left: -100px;
+  }
+  .login-brand { text-align: center; position: relative; z-index: 1; }
+  .login-brand img { width: 200px; height: auto; margin-bottom: 32px; }
+  .login-brand h1 {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 36px; font-weight: 700; color: var(--on-surface);
+    margin-bottom: 12px; letter-spacing: -0.5px;
+  }
+  .login-brand h1 span { color: var(--primary); }
+  .login-brand p {
+    font-size: 15px; color: var(--on-surface-v);
+    max-width: 380px; line-height: 1.6;
+  }
+  .login-features {
+    display: flex; gap: 24px; margin-top: 40px; position: relative; z-index: 1;
+  }
+  .login-feat {
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    padding: 20px; background: var(--surface); border-radius: var(--radius);
+    box-shadow: var(--shadow-1); width: 140px; text-align: center;
+  }
+  .login-feat .material-icons-outlined { font-size: 28px; color: var(--primary); }
+  .login-feat span:last-child { font-size: 12px; font-weight: 500; color: var(--on-surface-v); }
+  .login-right {
+    width: 480px; display: flex; align-items: center; justify-content: center; padding: 60px;
+  }
+  .login-card { width: 100%; max-width: 380px; }
+  .login-card h2 {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 28px; font-weight: 700; margin-bottom: 6px;
+  }
+  .login-card > p { font-size: 14px; color: var(--on-surface-vv); margin-bottom: 28px; }
+  .md-text-field {
+    position: relative; margin-bottom: 20px;
+  }
+  .md-text-field input {
+    width: 100%; padding: 16px 16px 8px;
+    border: 1px solid var(--outline); border-radius: var(--radius-sm);
+    font-size: 15px; font-family: 'Roboto', sans-serif;
+    background: var(--surface); color: var(--on-surface);
+    outline: none; transition: border-color var(--transition);
+  }
+  .md-text-field input:focus { border-color: var(--primary); border-width: 2px; padding: 15px 15px 7px; }
+  .md-text-field label {
+    position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+    font-size: 15px; color: var(--on-surface-vv); pointer-events: none;
+    transition: all var(--transition); background: var(--surface); padding: 0 4px;
+  }
+  .md-text-field input:focus + label,
+  .md-text-field input:not(:placeholder-shown) + label {
+    top: 0; font-size: 11px; color: var(--primary); font-weight: 500;
+  }
+  .md-btn {
+    width: 100%; padding: 14px 24px; border-radius: 20px;
+    font-size: 14px; font-weight: 600; font-family: 'Roboto', sans-serif;
+    cursor: pointer; border: none; transition: all var(--transition);
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    letter-spacing: 0.3px;
+  }
+  .md-btn-filled {
+    background: var(--primary); color: #fff;
+    box-shadow: 0 1px 3px rgba(75, 201, 181, 0.3);
+  }
+  .md-btn-filled:hover {
+    background: var(--primary-dark);
+    box-shadow: var(--shadow-fab);
+    transform: translateY(-1px);
+  }
+  .md-btn-filled:active { transform: translateY(0); }
+  .md-btn-outlined {
+    background: var(--surface); color: var(--on-surface-v);
+    border: 1px solid var(--outline);
+  }
+  .md-btn-outlined:hover { background: var(--surface-variant); }
+  .login-or {
+    display: flex; align-items: center; gap: 12px;
+    margin: 20px 0; color: var(--on-surface-vv); font-size: 12px;
+  }
+  .login-or::before, .login-or::after {
+    content: ''; flex: 1; height: 1px; background: var(--outline-variant);
+  }
+  .login-hint {
+    text-align: center; margin-top: 20px; font-size: 12px; color: var(--on-surface-vv);
+  }
+
+  /* ===== APP ===== */
+  .app { display: none; width: 100vw; height: 100vh; overflow: hidden; }
+  .app.active { display: flex; }
+
+  /* ===== SIDEBAR ===== */
+  .sidebar {
+    width: var(--sidebar-w); height: 100vh; background: var(--surface);
+    border-right: 1px solid var(--outline-variant);
+    display: flex; flex-direction: column; flex-shrink: 0;
+  }
+  .sidebar-brand {
+    height: var(--header-h); display: flex; align-items: center;
+    padding: 0 20px; border-bottom: 1px solid var(--outline-variant);
+    gap: 12px;
+  }
+  .sidebar-brand img { height: 32px; width: auto; }
+  .sidebar-nav { flex: 1; padding: 12px 12px; overflow-y: auto; }
+  .nav-section { margin-bottom: 8px; }
+  .nav-label {
+    font-size: 11px; font-weight: 600; color: var(--on-surface-vv);
+    text-transform: uppercase; letter-spacing: 1.2px;
+    padding: 12px 16px 6px;
+  }
+  .nav-item {
+    display: flex; align-items: center; gap: 14px;
+    padding: 12px 16px; border-radius: 28px;
+    cursor: pointer; font-size: 14px; font-weight: 500;
+    color: var(--on-surface-v); transition: all var(--transition);
+    position: relative; margin-bottom: 2px;
+  }
+  .nav-item:hover { background: var(--primary-50); }
+  .nav-item.active {
+    background: var(--primary-100); color: var(--primary-dark); font-weight: 600;
+  }
+  .nav-item .material-icons-outlined { font-size: 22px; }
+  .nav-item.active .material-icons-outlined { color: var(--primary-dark); }
+  .nav-badge {
+    margin-left: auto; background: var(--primary);
+    color: #fff; font-size: 11px; font-weight: 700;
+    padding: 2px 8px; border-radius: 12px; min-width: 22px; text-align: center;
+  }
+  .sidebar-bottom {
+    padding: 16px; border-top: 1px solid var(--outline-variant);
+  }
+  .sidebar-user {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 12px; border-radius: 28px; cursor: pointer;
+    transition: background var(--transition);
+  }
+  .sidebar-user:hover { background: var(--surface-variant); }
+  .avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 14px; color: #fff;
+  }
+  .avatar-primary { background: var(--primary); }
+  .avatar-info { background: var(--info); }
+  .avatar-warn { background: var(--warning); }
+  .avatar-sm { width: 28px; height: 28px; font-size: 11px; }
+  .avatar-xs { width: 24px; height: 24px; font-size: 10px; }
+  .user-name { font-size: 13px; font-weight: 600; }
+  .user-role { font-size: 11px; color: var(--on-surface-vv); }
+
+  /* ===== MAIN ===== */
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+  /* ===== HEADER ===== */
+  .header {
+    height: var(--header-h); background: var(--surface);
+    border-bottom: 1px solid var(--outline-variant);
+    display: flex; align-items: center; padding: 0 24px; gap: 16px;
+    flex-shrink: 0;
+  }
+  .header-title {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 20px; font-weight: 600; color: var(--on-surface);
+  }
+  .header-search {
+    flex: 1; max-width: 560px; margin: 0 auto;
+    position: relative;
+  }
+  .header-search-bar {
+    width: 100%; padding: 10px 16px 10px 44px;
+    background: var(--surface-variant); border: none;
+    border-radius: 28px; font-size: 14px; font-family: 'Roboto', sans-serif;
+    color: var(--on-surface); outline: none;
+    transition: all var(--transition);
+  }
+  .header-search-bar:focus {
+    background: var(--surface); box-shadow: var(--shadow-2);
+  }
+  .header-search .material-icons-outlined {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    font-size: 20px; color: var(--on-surface-vv);
+  }
+  .header-actions { display: flex; align-items: center; gap: 4px; }
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 50%;
+    border: none; background: transparent; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--on-surface-v); transition: all var(--transition);
+    position: relative;
+  }
+  .icon-btn:hover { background: var(--surface-variant); }
+  .icon-btn .material-icons-outlined { font-size: 22px; }
+  .icon-btn .dot {
+    position: absolute; top: 8px; right: 8px;
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--primary); border: 2px solid var(--surface);
+  }
+
+  /* ===== CONTENT ===== */
+  .content { flex: 1; overflow-y: auto; padding: 24px; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ===== MD CARDS ===== */
+  .md-card {
+    background: var(--surface); border-radius: var(--radius);
+    box-shadow: var(--shadow-1); overflow: hidden;
+    transition: box-shadow var(--transition);
+  }
+  .md-card:hover { box-shadow: var(--shadow-2); }
+  .md-card-header {
+    padding: 20px 24px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .md-card-header h3 {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 16px; font-weight: 600;
+  }
+  .md-card-body { padding: 0 24px 20px; }
+
+  /* ===== CHIPS ===== */
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 14px; border-radius: 16px;
+    font-size: 12px; font-weight: 500; cursor: pointer;
+    border: 1px solid var(--outline); background: var(--surface);
+    color: var(--on-surface-v); transition: all var(--transition);
+  }
+  .chip:hover { background: var(--surface-variant); }
+  .chip.active {
+    background: var(--primary-100); border-color: var(--primary);
+    color: var(--primary-dark);
+  }
+  .chip .material-icons-outlined { font-size: 16px; }
+
+  /* ===== STATS ===== */
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+  .stat-card {
+    background: var(--surface); border-radius: var(--radius);
+    padding: 20px 24px; box-shadow: var(--shadow-1);
+    display: flex; align-items: flex-start; gap: 16px;
+    transition: all var(--transition);
+  }
+  .stat-card:hover { box-shadow: var(--shadow-2); transform: translateY(-2px); }
+  .stat-icon {
+    width: 48px; height: 48px; border-radius: var(--radius-sm);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .stat-icon .material-icons-outlined { font-size: 24px; }
+  .stat-icon.teal { background: var(--primary-50); color: var(--primary); }
+  .stat-icon.blue { background: var(--info-bg); color: var(--info); }
+  .stat-icon.green { background: var(--success-bg); color: var(--success); }
+  .stat-icon.orange { background: var(--warning-bg); color: var(--warning); }
+  .stat-info { flex: 1; }
+  .stat-value {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 28px; font-weight: 700; line-height: 1;
+    margin-bottom: 4px;
+  }
+  .stat-label { font-size: 12px; color: var(--on-surface-vv); font-weight: 500; }
+  .stat-change {
+    font-size: 11px; font-weight: 600; padding: 2px 8px;
+    border-radius: 12px; margin-top: 6px; display: inline-block;
+  }
+  .stat-change.up { background: var(--success-bg); color: var(--success); }
+  .stat-change.down { background: var(--error-bg); color: var(--error); }
+
+  /* ===== DASHBOARD GRID ===== */
+  .dash-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+
+  /* ===== MATTER TABLE ===== */
+  .md-table { width: 100%; border-collapse: collapse; }
+  .md-table th {
+    text-align: left; padding: 12px 16px;
+    font-size: 11px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.8px; color: var(--on-surface-vv);
+    border-bottom: 1px solid var(--outline-variant);
+  }
+  .md-table td {
+    padding: 14px 16px; font-size: 13px;
+    border-bottom: 1px solid var(--outline-variant);
+    color: var(--on-surface-v);
+  }
+  .md-table tr { cursor: pointer; transition: background var(--transition); }
+  .md-table tbody tr:hover { background: var(--primary-50); }
+  .md-table .name { font-weight: 600; color: var(--on-surface); }
+
+  /* ===== STATUS ===== */
+  .status {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 12px; border-radius: 16px;
+    font-size: 11px; font-weight: 600;
+  }
+  .status-dot { width: 6px; height: 6px; border-radius: 50%; }
+  .status.active { background: var(--success-bg); color: var(--success); }
+  .status.active .status-dot { background: var(--success); }
+  .status.review { background: var(--warning-bg); color: var(--warning); }
+  .status.review .status-dot { background: var(--warning); }
+  .status.draft { background: var(--info-bg); color: var(--info); }
+  .status.draft .status-dot { background: var(--info); }
+  .status.closed { background: var(--surface-variant); color: var(--on-surface-vv); }
+  .status.closed .status-dot { background: var(--on-surface-vv); }
+
+  /* ===== PROGRESS ===== */
+  .progress-row { display: flex; align-items: center; gap: 8px; }
+  .md-progress {
+    flex: 1; height: 6px; background: var(--outline-variant);
+    border-radius: 3px; overflow: hidden;
+  }
+  .md-progress-fill {
+    height: 100%; border-radius: 3px;
+    background: var(--primary); transition: width 0.8s ease;
+  }
+  .progress-pct { font-size: 12px; font-weight: 600; color: var(--on-surface-v); min-width: 32px; }
+
+  /* ===== ACTIVITY ===== */
+  .activity-item {
+    display: flex; gap: 14px; padding: 14px 0;
+    border-bottom: 1px solid var(--outline-variant);
+  }
+  .activity-item:last-child { border-bottom: none; }
+  .activity-icon {
+    width: 36px; height: 36px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .activity-icon .material-icons-outlined { font-size: 18px; }
+  .activity-icon.teal { background: var(--primary-50); color: var(--primary); }
+  .activity-icon.green { background: var(--success-bg); color: var(--success); }
+  .activity-icon.blue { background: var(--info-bg); color: var(--info); }
+  .activity-icon.orange { background: var(--warning-bg); color: var(--warning); }
+  .activity-text { font-size: 13px; color: var(--on-surface-v); line-height: 1.5; }
+  .activity-text strong { color: var(--on-surface); }
+  .activity-time { font-size: 11px; color: var(--on-surface-vv); margin-top: 2px; }
+
+  /* ===== MATTER CARDS ===== */
+  .matter-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .matter-card {
+    background: var(--surface); border-radius: var(--radius);
+    box-shadow: var(--shadow-1); padding: 22px;
+    cursor: pointer; transition: all var(--transition);
+    border: 1px solid transparent;
+  }
+  .matter-card:hover {
+    box-shadow: var(--shadow-3); transform: translateY(-2px);
+    border-color: var(--primary-200);
+  }
+  .matter-card-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+  .matter-id { font-family: 'Roboto Mono', monospace; font-size: 11px; color: var(--on-surface-vv); margin-bottom: 4px; }
+  .matter-title { font-size: 15px; font-weight: 700; color: var(--on-surface); line-height: 1.3; }
+  .matter-meta { display: flex; gap: 16px; margin: 12px 0; }
+  .matter-meta span { font-size: 12px; color: var(--on-surface-vv); }
+  .matter-meta strong { color: var(--on-surface-v); }
+  .matter-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-top: 14px; border-top: 1px solid var(--outline-variant);
+  }
+  .avatar-stack { display: flex; }
+  .avatar-stack .avatar { margin-left: -8px; border: 2px solid var(--surface); }
+  .avatar-stack .avatar:first-child { margin-left: 0; }
+
+  /* ===== UPLOAD ===== */
+  .upload-zone {
+    border: 2px dashed var(--outline); border-radius: var(--radius);
+    padding: 48px; text-align: center; background: var(--surface);
+    cursor: pointer; transition: all var(--transition);
+    margin-bottom: 24px;
+  }
+  .upload-zone:hover {
+    border-color: var(--primary); background: var(--primary-50);
+  }
+  .upload-zone .material-icons-outlined {
+    font-size: 48px; color: var(--primary); margin-bottom: 12px;
+  }
+  .upload-zone h3 {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 16px; font-weight: 600; margin-bottom: 6px;
+  }
+  .upload-zone p { font-size: 13px; color: var(--on-surface-vv); margin-bottom: 16px; }
+  .upload-formats { display: flex; gap: 6px; justify-content: center; }
+  .upload-format {
+    font-family: 'Roboto Mono', monospace; font-size: 10px;
+    padding: 3px 10px; border-radius: 4px;
+    background: var(--surface-variant); color: var(--on-surface-vv);
+  }
+
+  /* ===== EXTRACTION ===== */
+  .extraction { display: none; }
+  .extraction.visible { display: block; }
+  .extract-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 16px 0; }
+  .extract-field {
+    background: var(--surface-variant); border-radius: var(--radius-sm);
+    padding: 14px 16px;
+  }
+  .extract-label {
+    font-size: 10px; font-weight: 600; color: var(--on-surface-vv);
+    text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px;
+  }
+  .extract-value { font-size: 14px; font-weight: 600; color: var(--on-surface); }
+  .extract-value.mono { font-family: 'Roboto Mono', monospace; font-size: 13px; }
+
+  /* ===== CP LIST ===== */
+  .cp-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 0; border-bottom: 1px solid var(--outline-variant);
+  }
+  .cp-item:last-child { border-bottom: none; }
+  .cp-check {
+    width: 22px; height: 22px; border-radius: 6px;
+    border: 2px solid var(--outline); display: flex;
+    align-items: center; justify-content: center;
+    cursor: pointer; transition: all var(--transition);
+    flex-shrink: 0;
+  }
+  .cp-check:hover { border-color: var(--primary); }
+  .cp-check.checked { background: var(--primary); border-color: var(--primary); }
+  .cp-check .material-icons-outlined { font-size: 16px; color: #fff; display: none; }
+  .cp-check.checked .material-icons-outlined { display: block; }
+  .cp-text { flex: 1; font-size: 13px; color: var(--on-surface-v); }
+  .cp-text.done { text-decoration: line-through; color: var(--on-surface-vv); }
+
+  /* ===== CHAT ===== */
+  .chat-wrap {
+    display: grid; grid-template-columns: 1fr 300px;
+    gap: 20px; height: calc(100vh - var(--header-h) - 120px);
+  }
+  .chat-main {
+    background: var(--surface); border-radius: var(--radius);
+    box-shadow: var(--shadow-1); display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .chat-top {
+    padding: 16px 20px; border-bottom: 1px solid var(--outline-variant);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .chat-top-icon {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: var(--primary-100); display: flex;
+    align-items: center; justify-content: center;
+  }
+  .chat-top-icon .material-icons-outlined { font-size: 20px; color: var(--primary); }
+  .chat-top h4 { font-size: 14px; font-weight: 600; }
+  .chat-top p { font-size: 11px; color: var(--on-surface-vv); }
+  .chat-msgs {
+    flex: 1; overflow-y: auto; padding: 20px;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .chat-msg {
+    display: flex; gap: 10px; max-width: 85%;
+    animation: msgIn 0.3s ease;
+  }
+  @keyframes msgIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .chat-msg.user { align-self: flex-end; flex-direction: row-reverse; }
+  .chat-bubble {
+    padding: 12px 16px; border-radius: 16px;
+    font-size: 13px; line-height: 1.6;
+  }
+  .chat-msg.ai .chat-bubble {
+    background: var(--surface-variant); color: var(--on-surface-v);
+    border-bottom-left-radius: 4px;
+  }
+  .chat-msg.user .chat-bubble {
+    background: var(--primary); color: #fff;
+    border-bottom-right-radius: 4px;
+  }
+  .chat-input-row {
+    padding: 16px 20px; border-top: 1px solid var(--outline-variant);
+    display: flex; gap: 10px;
+  }
+  .chat-input {
+    flex: 1; padding: 12px 18px; border: 1px solid var(--outline);
+    border-radius: 24px; font-size: 14px; font-family: 'Roboto', sans-serif;
+    outline: none; transition: all var(--transition);
+  }
+  .chat-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-50); }
+  .chat-send {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: var(--primary); border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; transition: all var(--transition);
+    box-shadow: var(--shadow-fab);
+  }
+  .chat-send:hover { background: var(--primary-dark); transform: scale(1.05); }
+  .chat-send .material-icons-outlined { font-size: 20px; }
+  .chat-side {
+    background: var(--surface); border-radius: var(--radius);
+    box-shadow: var(--shadow-1); overflow-y: auto; padding: 20px;
+  }
+  .chat-side h4 {
+    font-size: 11px; font-weight: 600; color: var(--on-surface-vv);
+    text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px;
+  }
+  .doc-chip {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 12px; border-radius: var(--radius-sm);
+    background: var(--surface-variant); margin-bottom: 6px;
+    cursor: pointer; font-size: 12px; color: var(--on-surface-v);
+    transition: all var(--transition);
+  }
+  .doc-chip:hover { background: var(--primary-50); color: var(--primary-dark); }
+  .doc-chip .material-icons-outlined { font-size: 16px; color: var(--on-surface-vv); }
+  .rag-stat {
+    display: flex; justify-content: space-between; padding: 8px 0;
+    font-size: 12px; color: var(--on-surface-vv);
+    border-bottom: 1px solid var(--outline-variant);
+  }
+  .rag-stat:last-child { border-bottom: none; }
+  .rag-stat strong { color: var(--on-surface-v); }
+
+  /* ===== TYPING ===== */
+  .typing { display: flex; gap: 5px; padding: 12px 16px; align-items: center; }
+  .typing-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--outline); animation: bounce 1.4s infinite;
+  }
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce {
+    0%, 60%, 100% { transform: translateY(0); }
+    30% { transform: translateY(-6px); }
+  }
+
+  /* ===== EMAIL ===== */
+  .email-wrap {
+    display: grid; grid-template-columns: 340px 1fr; gap: 0;
+    background: var(--surface); border-radius: var(--radius);
+    box-shadow: var(--shadow-1); overflow: hidden;
+    height: calc(100vh - var(--header-h) - 120px);
+  }
+  .email-list { border-right: 1px solid var(--outline-variant); overflow-y: auto; }
+  .email-list-head {
+    padding: 16px 20px; border-bottom: 1px solid var(--outline-variant);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .email-list-head h3 { font-size: 14px; font-weight: 600; }
+  .email-item {
+    padding: 14px 20px; border-bottom: 1px solid var(--outline-variant);
+    cursor: pointer; transition: background var(--transition);
+  }
+  .email-item:hover { background: var(--surface-variant); }
+  .email-item.active { background: var(--primary-50); border-left: 3px solid var(--primary); }
+  .email-item-top { display: flex; justify-content: space-between; margin-bottom: 3px; }
+  .email-sender { font-size: 13px; font-weight: 600; color: var(--on-surface); }
+  .email-time { font-size: 11px; color: var(--on-surface-vv); }
+  .email-subj { font-size: 12px; font-weight: 600; color: var(--on-surface-v); margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .email-prev { font-size: 11px; color: var(--on-surface-vv); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .email-tag {
+    display: inline-flex; padding: 2px 8px; border-radius: 12px;
+    font-size: 9px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.5px; margin-top: 6px;
+  }
+  .email-tag.cp { background: var(--primary-100); color: var(--primary-dark); }
+  .email-tag.sig { background: var(--success-bg); color: var(--success); }
+  .email-tag.qry { background: var(--info-bg); color: var(--info); }
+  .email-detail { padding: 28px; overflow-y: auto; }
+  .email-detail-subj {
+    font-family: 'Google Sans', sans-serif;
+    font-size: 20px; font-weight: 700; margin-bottom: 16px; line-height: 1.3;
+  }
+  .email-detail-meta {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 24px; padding-bottom: 20px;
+    border-bottom: 1px solid var(--outline-variant);
+  }
+  .email-detail-from { font-size: 14px; font-weight: 600; }
+  .email-detail-to { font-size: 12px; color: var(--on-surface-vv); }
+  .email-body { font-size: 14px; line-height: 1.7; color: var(--on-surface-v); margin-bottom: 24px; }
+  .ai-box {
+    background: linear-gradient(135deg, #f0faf7, #e8f7f3);
+    border: 1px solid var(--primary-200);
+    border-radius: var(--radius); padding: 18px 20px; margin-bottom: 20px;
+  }
+  .ai-box h4 {
+    font-size: 12px; font-weight: 600; color: var(--primary-dark);
+    display: flex; align-items: center; gap: 6px; margin-bottom: 8px;
+  }
+  .ai-box h4 .material-icons-outlined { font-size: 16px; }
+  .ai-box p { font-size: 13px; color: var(--on-surface-v); line-height: 1.5; }
+  .ai-tags { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .ai-tag {
+    padding: 4px 10px; border-radius: 16px; font-size: 11px; font-weight: 600;
+    background: var(--primary-100); color: var(--primary-dark);
+  }
+
+  /* ===== FAB ===== */
+  .fab {
+    position: fixed; bottom: 28px; right: 28px;
+    width: 56px; height: 56px; border-radius: 16px;
+    background: var(--primary); border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; box-shadow: var(--shadow-fab);
+    transition: all var(--transition); z-index: 50;
+  }
+  .fab:hover { background: var(--primary-dark); transform: scale(1.08); }
+  .fab .material-icons-outlined { font-size: 24px; }
+
+  /* ===== SNACKBAR ===== */
+  .snackbar {
+    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: #323232; color: #fff; padding: 14px 24px;
+    border-radius: var(--radius-sm); font-size: 14px; font-weight: 500;
+    display: flex; align-items: center; gap: 12px;
+    box-shadow: var(--shadow-3); z-index: 100;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .snackbar.visible { transform: translateX(-50%) translateY(0); }
+  .snackbar-action {
+    color: var(--primary-light); font-weight: 700; cursor: pointer;
+    text-transform: uppercase; font-size: 12px; letter-spacing: 0.5px;
+  }
+
+  /* ===== SCROLLBAR ===== */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--outline); border-radius: 3px; }
+
+  /* ===== SPINNER ===== */
+  .spinner {
+    width: 28px; height: 28px;
+    border: 3px solid var(--outline-variant);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div class="splash" id="splash">
+  <div class="splash-logo">
+    <img src="https://cdn.prod.website-files.com/653ad51a17c45eae2f9f846f/653fc8bda127adcf643d3b44_logo-inprovider_gradient-3-p-500.png" alt="Inprovider">
+  </div>
+  <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+  <div class="splash-text">Loading workspace...</div>
+</div>
+
+<!-- SNACKBAR -->
+<div class="snackbar" id="snackbar">
+  <span id="snackbarText">Action completed</span>
+  <span class="snackbar-action" onclick="hideSnackbar()">DISMISS</span>
+</div>
+
+<!-- LOGIN -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-left">
+    <div class="login-brand">
+      <img src="https://cdn.prod.website-files.com/653ad51a17c45eae2f9f846f/653fc8bda127adcf643d3b44_logo-inprovider_gradient-3-p-500.png" alt="Inprovider" style="width: 220px;">
+      <h1>Legal intelligence,<br><span>simplified.</span></h1>
+      <p>AI-powered document extraction, matter management, and real-time collaboration for modern law firms.</p>
+    </div>
+    <div class="login-features">
+      <div class="login-feat">
+        <span class="material-icons-outlined">description</span>
+        <span>Smart Document Extraction</span>
+      </div>
+      <div class="login-feat">
+        <span class="material-icons-outlined">psychology</span>
+        <span>AI Classification</span>
+      </div>
+      <div class="login-feat">
+        <span class="material-icons-outlined">sync</span>
+        <span>Real-Time Updates</span>
+      </div>
+    </div>
+  </div>
+  <div class="login-right">
+    <div class="login-card">
+      <h2>Welcome back</h2>
+      <p>Sign in to your Inprovider workspace</p>
+      <div class="md-text-field">
+        <input type="email" placeholder=" " value="disha@inprovider.com" id="loginEmail">
+        <label>Email address</label>
+      </div>
+      <div class="md-text-field">
+        <input type="password" placeholder=" " value="••••••••••" id="loginPass">
+        <label>Password</label>
+      </div>
+      <button class="md-btn md-btn-filled" onclick="doLogin()" style="margin-top: 4px;">
+        <span class="material-icons-outlined" style="font-size:18px;">login</span>
+        Sign in
+      </button>
+      <div class="login-or">or continue with</div>
+      <button class="md-btn md-btn-outlined">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+        Google Workspace
+      </button>
+      <p class="login-hint">Demo credentials pre-filled — click Sign in</p>
+    </div>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="app" id="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <img src="https://cdn.prod.website-files.com/653ad51a17c45eae2f9f846f/653fc8bda127adcf643d3b44_logo-inprovider_gradient-3-p-500.png" alt="Inprovider" style="height: 28px;">
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-label">Main</div>
+        <div class="nav-item active" onclick="go('dashboard', this)">
+          <span class="material-icons-outlined">dashboard</span> Dashboard
+        </div>
+        <div class="nav-item" onclick="go('matters', this)">
+          <span class="material-icons-outlined">work</span> Matters
+          <span class="nav-badge">12</span>
+        </div>
+        <div class="nav-item" onclick="go('documents', this)">
+          <span class="material-icons-outlined">upload_file</span> Documents
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">AI Tools</div>
+        <div class="nav-item" onclick="go('chat', this)">
+          <span class="material-icons-outlined">smart_toy</span> AI Assistant
+        </div>
+        <div class="nav-item" onclick="go('email', this)">
+          <span class="material-icons-outlined">mail</span> Email Pipeline
+          <span class="nav-badge">3</span>
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">System</div>
+        <div class="nav-item" onclick="snack('Settings page coming soon')">
+          <span class="material-icons-outlined">settings</span> Settings
+        </div>
+        <div class="nav-item" onclick="snack('Help center opening...')">
+          <span class="material-icons-outlined">help</span> Help
+        </div>
+      </div>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="sidebar-user">
+        <div class="avatar avatar-primary">DG</div>
+        <div>
+          <div class="user-name">Disha Gajjar</div>
+          <div class="user-role">Admin · Finance Law</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <header class="header">
+      <div class="header-title" id="hTitle">Dashboard</div>
+      <div class="header-search">
+        <span class="material-icons-outlined">search</span>
+        <input class="header-search-bar" type="text" placeholder="Search matters, documents, emails...">
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" onclick="snack('3 new notifications')">
+          <span class="material-icons-outlined">notifications</span>
+          <span class="dot"></span>
+        </button>
+        <button class="icon-btn" onclick="snack('Help center')">
+          <span class="material-icons-outlined">help_outline</span>
+        </button>
+        <div class="avatar avatar-primary avatar-sm" style="margin-left:8px; cursor:pointer;">DG</div>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- DASHBOARD -->
+      <div class="page active" id="pg-dashboard">
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-icon teal"><span class="material-icons-outlined">work</span></div>
+            <div class="stat-info">
+              <div class="stat-value">12</div>
+              <div class="stat-label">Active Matters</div>
+              <div class="stat-change up">+3 this week</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon blue"><span class="material-icons-outlined">description</span></div>
+            <div class="stat-info">
+              <div class="stat-value">847</div>
+              <div class="stat-label">Documents Processed</div>
+              <div class="stat-change up">+28 today</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon green"><span class="material-icons-outlined">check_circle</span></div>
+            <div class="stat-info">
+              <div class="stat-value">156</div>
+              <div class="stat-label">CPs Auto-Updated</div>
+              <div class="stat-change up">92% rate</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon orange"><span class="material-icons-outlined">mail</span></div>
+            <div class="stat-info">
+              <div class="stat-value">34</div>
+              <div class="stat-label">Emails Classified</div>
+              <div class="stat-change up">+5 unread</div>
+            </div>
+          </div>
+        </div>
+        <div class="dash-grid">
+          <div class="md-card">
+            <div class="md-card-header">
+              <h3>Recent Matters</h3>
+              <button class="chip" onclick="go('matters', document.querySelectorAll('.nav-item')[1])">
+                View all <span class="material-icons-outlined">arrow_forward</span>
+              </button>
+            </div>
+            <div class="md-card-body" style="padding:0 0 8px;">
+              <table class="md-table">
+                <thead><tr><th>Matter</th><th>Client</th><th>Type</th><th>Status</th><th>Progress</th></tr></thead>
+                <tbody>
+                  <tr onclick="go('documents', document.querySelectorAll('.nav-item')[2])">
+                    <td class="name">Project Horizon Facility</td><td>Meridian Capital</td><td>Facility Agreement</td>
+                    <td><span class="status active"><span class="status-dot"></span>Active</span></td>
+                    <td><div class="progress-row"><div class="md-progress"><div class="md-progress-fill" style="width:78%"></div></div><span class="progress-pct">78%</span></div></td>
+                  </tr>
+                  <tr>
+                    <td class="name">Oakbridge Refinancing</td><td>Sterling & Webb</td><td>Credit Agreement</td>
+                    <td><span class="status review"><span class="status-dot"></span>Review</span></td>
+                    <td><div class="progress-row"><div class="md-progress"><div class="md-progress-fill" style="width:45%"></div></div><span class="progress-pct">45%</span></div></td>
+                  </tr>
+                  <tr>
+                    <td class="name">Cascade Acquisition</td><td>Blackwell Advisory</td><td>SPA / Acquisition</td>
+                    <td><span class="status active"><span class="status-dot"></span>Active</span></td>
+                    <td><div class="progress-row"><div class="md-progress"><div class="md-progress-fill" style="width:92%"></div></div><span class="progress-pct">92%</span></div></td>
+                  </tr>
+                  <tr>
+                    <td class="name">Summit Bridge Loan</td><td>Hargreaves Capital</td><td>Bridge Facility</td>
+                    <td><span class="status draft"><span class="status-dot"></span>Draft</span></td>
+                    <td><div class="progress-row"><div class="md-progress"><div class="md-progress-fill" style="width:15%"></div></div><span class="progress-pct">15%</span></div></td>
+                  </tr>
+                  <tr>
+                    <td class="name">Phoenix Restructuring</td><td>Clayton Moore</td><td>Restructuring</td>
+                    <td><span class="status closed"><span class="status-dot"></span>Closed</span></td>
+                    <td><div class="progress-row"><div class="md-progress"><div class="md-progress-fill" style="width:100%"></div></div><span class="progress-pct">100%</span></div></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="md-card">
+            <div class="md-card-header"><h3>Activity Feed</h3></div>
+            <div class="md-card-body">
+              <div class="activity-item">
+                <div class="activity-icon teal"><span class="material-icons-outlined">auto_awesome</span></div>
+                <div><div class="activity-text"><strong>AI extracted</strong> 23 parties and 14 CPs from Horizon Facility Agreement</div><div class="activity-time">4 min ago</div></div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-icon green"><span class="material-icons-outlined">check_circle</span></div>
+                <div><div class="activity-text"><strong>CP #7 satisfied</strong> — Board resolution received in Oakbridge matter</div><div class="activity-time">18 min ago</div></div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-icon blue"><span class="material-icons-outlined">mark_email_read</span></div>
+                <div><div class="activity-text"><strong>Email classified</strong> as "Signature Required" — Cascade Acquisition</div><div class="activity-time">32 min ago</div></div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-icon orange"><span class="material-icons-outlined">edit_document</span></div>
+                <div><div class="activity-text"><strong>Document generated</strong> — Draft CP waiver letter for Summit Bridge</div><div class="activity-time">1 hr ago</div></div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-icon green"><span class="material-icons-outlined">task_alt</span></div>
+                <div><div class="activity-text"><strong>Matter closed</strong> — Phoenix Restructuring completed</div><div class="activity-time">2 hrs ago</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MATTERS -->
+      <div class="page" id="pg-matters">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:20px;">
+          <div>
+            <h2 style="font-family:'Google Sans'; font-size:24px; font-weight:700;">Matters</h2>
+            <p style="font-size:14px; color:var(--on-surface-vv); margin-top:2px;">Manage and track all active legal matters</p>
+          </div>
+          <button class="md-btn md-btn-filled" style="width:auto; border-radius:20px; padding:10px 20px;" onclick="snack('New matter wizard opening...')">
+            <span class="material-icons-outlined" style="font-size:18px;">add</span> New Matter
+          </button>
+        </div>
+        <div style="display:flex; gap:8px; margin-bottom:20px; flex-wrap:wrap;">
+          <span class="chip active">All (12)</span>
+          <span class="chip">Active (7)</span>
+          <span class="chip">Review (3)</span>
+          <span class="chip">Draft (1)</span>
+          <span class="chip">Closed (1)</span>
+        </div>
+        <div class="matter-cards">
+          <div class="matter-card" onclick="go('documents', document.querySelectorAll('.nav-item')[2])">
+            <div class="matter-card-top">
+              <div><div class="matter-id">MAT-2024-0012</div><div class="matter-title">Project Horizon Facility Agreement</div></div>
+              <span class="status active"><span class="status-dot"></span>Active</span>
+            </div>
+            <div class="matter-meta"><span><strong>Client:</strong> Meridian Capital</span><span><strong>Value:</strong> $240M</span><span><strong>CPs:</strong> 18/23</span></div>
+            <div class="matter-footer">
+              <div class="avatar-stack">
+                <div class="avatar avatar-primary avatar-sm">DG</div>
+                <div class="avatar avatar-info avatar-sm">RK</div>
+                <div class="avatar avatar-warn avatar-sm">AL</div>
+              </div>
+              <div class="progress-row" style="width:120px;"><div class="md-progress"><div class="md-progress-fill" style="width:78%"></div></div><span class="progress-pct">78%</span></div>
+            </div>
+          </div>
+          <div class="matter-card">
+            <div class="matter-card-top">
+              <div><div class="matter-id">MAT-2024-0011</div><div class="matter-title">Oakbridge Senior Secured Refinancing</div></div>
+              <span class="status review"><span class="status-dot"></span>Review</span>
+            </div>
+            <div class="matter-meta"><span><strong>Client:</strong> Sterling & Webb</span><span><strong>Value:</strong> £180M</span><span><strong>CPs:</strong> 9/20</span></div>
+            <div class="matter-footer">
+              <div class="avatar-stack">
+                <div class="avatar avatar-primary avatar-sm">DG</div>
+                <div class="avatar avatar-info avatar-sm">MT</div>
+              </div>
+              <div class="progress-row" style="width:120px;"><div class="md-progress"><div class="md-progress-fill" style="width:45%"></div></div><span class="progress-pct">45%</span></div>
+            </div>
+          </div>
+          <div class="matter-card">
+            <div class="matter-card-top">
+              <div><div class="matter-id">MAT-2024-0010</div><div class="matter-title">Cascade Holdings Acquisition SPA</div></div>
+              <span class="status active"><span class="status-dot"></span>Active</span>
+            </div>
+            <div class="matter-meta"><span><strong>Client:</strong> Blackwell Advisory</span><span><strong>Value:</strong> $520M</span><span><strong>CPs:</strong> 31/34</span></div>
+            <div class="matter-footer">
+              <div class="avatar-stack">
+                <div class="avatar avatar-primary avatar-sm">DG</div>
+                <div class="avatar avatar-info avatar-sm">RK</div>
+                <div class="avatar avatar-warn avatar-sm">JP</div>
+                <div class="avatar avatar-sm" style="background:var(--on-surface-vv);">+2</div>
+              </div>
+              <div class="progress-row" style="width:120px;"><div class="md-progress"><div class="md-progress-fill" style="width:92%"></div></div><span class="progress-pct">92%</span></div>
+            </div>
+          </div>
+          <div class="matter-card">
+            <div class="matter-card-top">
+              <div><div class="matter-id">MAT-2024-0009</div><div class="matter-title">Summit Bridge Loan Facility</div></div>
+              <span class="status draft"><span class="status-dot"></span>Draft</span>
+            </div>
+            <div class="matter-meta"><span><strong>Client:</strong> Hargreaves Capital</span><span><strong>Value:</strong> €95M</span><span><strong>CPs:</strong> 2/14</span></div>
+            <div class="matter-footer">
+              <div class="avatar-stack"><div class="avatar avatar-primary avatar-sm">DG</div></div>
+              <div class="progress-row" style="width:120px;"><div class="md-progress"><div class="md-progress-fill" style="width:15%"></div></div><span class="progress-pct">15%</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DOCUMENTS -->
+      <div class="page" id="pg-documents">
+        <h2 style="font-family:'Google Sans'; font-size:24px; font-weight:700;">Document Extraction</h2>
+        <p style="font-size:14px; color:var(--on-surface-vv); margin:2px 0 20px;">Upload facility agreements for AI-powered extraction</p>
+        <div class="upload-zone" id="uploadZone" onclick="doUpload()">
+          <span class="material-icons-outlined">cloud_upload</span>
+          <h3>Drop facility agreement here or click to upload</h3>
+          <p>AI will extract parties, deal terms, and conditions precedent automatically</p>
+          <div class="upload-formats">
+            <span class="upload-format">PDF</span>
+            <span class="upload-format">DOCX</span>
+            <span class="upload-format">TXT</span>
+          </div>
+        </div>
+        <div class="extraction md-card" id="extractPanel">
+          <div class="md-card-header">
+            <h3><span class="material-icons-outlined" style="color:var(--primary); margin-right:8px; vertical-align:middle;">auto_awesome</span> AI Extraction Results</h3>
+            <span class="status active"><span class="status-dot"></span>Complete — 2.3s</span>
+          </div>
+          <div class="md-card-body">
+            <div class="extract-grid">
+              <div class="extract-field"><div class="extract-label">Document Type</div><div class="extract-value">Facility Agreement</div></div>
+              <div class="extract-field"><div class="extract-label">Governing Law</div><div class="extract-value">English Law</div></div>
+              <div class="extract-field"><div class="extract-label">Facility Amount</div><div class="extract-value mono">$240,000,000.00</div></div>
+              <div class="extract-field"><div class="extract-label">Maturity Date</div><div class="extract-value mono">15 March 2029</div></div>
+              <div class="extract-field"><div class="extract-label">Borrower</div><div class="extract-value">Horizon Holdings Ltd.</div></div>
+              <div class="extract-field"><div class="extract-label">Agent Bank</div><div class="extract-value">Meridian Capital Partners</div></div>
+              <div class="extract-field"><div class="extract-label">Margin</div><div class="extract-value mono">SOFR + 275bps</div></div>
+              <div class="extract-field"><div class="extract-label">Parties Extracted</div><div class="extract-value">23 parties identified</div></div>
+            </div>
+            <h4 style="font-size:14px; font-weight:700; margin:16px 0 12px;">Conditions Precedent (23 items)</h4>
+            <div class="cp-item"><div class="cp-check checked" onclick="this.classList.toggle('checked')"><span class="material-icons-outlined">check</span></div><span class="cp-text done">Certified copy of constitutional documents</span><span class="status active" style="font-size:10px;"><span class="status-dot"></span>Satisfied</span></div>
+            <div class="cp-item"><div class="cp-check checked" onclick="this.classList.toggle('checked')"><span class="material-icons-outlined">check</span></div><span class="cp-text done">Board resolutions authorizing transaction</span><span class="status active" style="font-size:10px;"><span class="status-dot"></span>Satisfied</span></div>
+            <div class="cp-item"><div class="cp-check checked" onclick="this.classList.toggle('checked')"><span class="material-icons-outlined">check</span></div><span class="cp-text done">Legal opinions from all jurisdictions</span><span class="status active" style="font-size:10px;"><span class="status-dot"></span>Satisfied</span></div>
+            <div class="cp-item"><div class="cp-check" onclick="this.classList.toggle('checked')"><span class="material-icons-outlined">check</span></div><span class="cp-text">Audited financial statements (FY 2023)</span><span class="status review" style="font-size:10px;"><span class="status-dot"></span>Pending</span></div>
+            <div class="cp-item"><div class="cp-check" onclick="this.classList.toggle('checked')"><span class="material-icons-outlined">check</span></div><span class="cp-text">Insurance certificates — all required coverages</span><span class="status review" style="font-size:10px;"><span class="status-dot"></span>Pending</span></div>
+            <div class="cp-item"><div class="cp-check" onclick="this.classList.toggle('checked')"><span class="material-icons-outlined">check</span></div><span class="cp-text">Property valuations for secured assets</span><span class="status review" style="font-size:10px;"><span class="status-dot"></span>Pending</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHAT -->
+      <div class="page" id="pg-chat">
+        <h2 style="font-family:'Google Sans'; font-size:24px; font-weight:700;">AI Legal Assistant</h2>
+        <p style="font-size:14px; color:var(--on-surface-vv); margin:2px 0 20px;">Query your documents conversationally with streaming AI responses</p>
+        <div class="chat-wrap">
+          <div class="chat-main">
+            <div class="chat-top">
+              <div class="chat-top-icon"><span class="material-icons-outlined">smart_toy</span></div>
+              <div><h4>Inprovider AI Assistant</h4><p>Powered by Claude · RAG-enabled · Streaming</p></div>
+            </div>
+            <div class="chat-msgs" id="chatMsgs">
+              <div class="chat-msg ai">
+                <div class="avatar avatar-primary avatar-sm" style="flex-shrink:0;"><span class="material-icons-outlined" style="font-size:14px;">smart_toy</span></div>
+                <div class="chat-bubble">Hello Disha. I have access to all documents in the <strong>Project Horizon</strong> matter. I can help with clause comparison, CP tracking, document drafting, and legal research. What would you like to know?</div>
+              </div>
+              <div class="chat-msg user">
+                <div class="avatar avatar-primary avatar-sm" style="flex-shrink:0;">DG</div>
+                <div class="chat-bubble">What are the key financial covenants in the Horizon facility agreement?</div>
+              </div>
+              <div class="chat-msg ai">
+                <div class="avatar avatar-primary avatar-sm" style="flex-shrink:0;"><span class="material-icons-outlined" style="font-size:14px;">smart_toy</span></div>
+                <div class="chat-bubble">Based on my analysis of the Horizon Facility Agreement, there are <strong>three key financial covenants</strong>:<br><br><strong>1. Leverage Ratio (Section 12.1)</strong><br>Consolidated Net Debt / EBITDA must not exceed <strong>4.50x</strong>, tested quarterly. Steps down to 4.00x by maturity.<br><br><strong>2. Interest Coverage (Section 12.2)</strong><br>EBITDA / Net Interest must be at least <strong>2.50x</strong> at all times.<br><br><strong>3. Capital Expenditure Cap (Section 12.3)</strong><br>Annual capex limited to <strong>$45M</strong> with a 10% carry-forward facility.<br><br>Shall I compare these against the Oakbridge terms?</div>
+              </div>
+            </div>
+            <div class="chat-input-row">
+              <input class="chat-input" type="text" placeholder="Ask about your documents..." id="chatIn" onkeydown="if(event.key==='Enter')sendMsg()">
+              <button class="chat-send" onclick="sendMsg()"><span class="material-icons-outlined">send</span></button>
+            </div>
+          </div>
+          <div class="chat-side">
+            <h4>Context Documents</h4>
+            <div class="doc-chip"><span class="material-icons-outlined">description</span> Horizon Facility Agreement.pdf</div>
+            <div class="doc-chip"><span class="material-icons-outlined">table_chart</span> CP Schedule — Horizon.xlsx</div>
+            <div class="doc-chip"><span class="material-icons-outlined">description</span> Oakbridge Credit Agreement.pdf</div>
+            <div class="doc-chip"><span class="material-icons-outlined">description</span> Legal Opinion — Clifford.pdf</div>
+            <h4 style="margin-top:20px;">RAG Statistics</h4>
+            <div class="rag-stat"><span>Embeddings</span><strong>12,847 vectors</strong></div>
+            <div class="rag-stat"><span>Documents</span><strong>24 indexed</strong></div>
+            <div class="rag-stat"><span>Token savings</span><strong>~68%</strong></div>
+            <div class="rag-stat"><span>Avg latency</span><strong>1.2s</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EMAIL -->
+      <div class="page" id="pg-email">
+        <h2 style="font-family:'Google Sans'; font-size:24px; font-weight:700;">Email Pipeline</h2>
+        <p style="font-size:14px; color:var(--on-surface-vv); margin:2px 0 20px;">AI-classified deal communications with automatic CP tracking</p>
+        <div class="email-wrap">
+          <div class="email-list">
+            <div class="email-list-head">
+              <h3>Inbox</h3>
+              <span class="status active" style="font-size:10px;"><span class="status-dot"></span>3 new</span>
+            </div>
+            <div class="email-item active" onclick="pickEmail(this,0)">
+              <div class="email-item-top"><span class="email-sender">James Whitfield</span><span class="email-time">11:42 AM</span></div>
+              <div class="email-subj">RE: Board Resolution — Horizon Holdings</div>
+              <div class="email-prev">Please find attached the certified board resolution as req...</div>
+              <span class="email-tag cp">CP Update</span>
+            </div>
+            <div class="email-item" onclick="pickEmail(this,1)">
+              <div class="email-item-top"><span class="email-sender">Sarah Chen</span><span class="email-time">10:15 AM</span></div>
+              <div class="email-subj">Oakbridge — Draft amendments to Section 8</div>
+              <div class="email-prev">Hi Disha, please review the proposed amendments to the...</div>
+              <span class="email-tag qry">Query</span>
+            </div>
+            <div class="email-item" onclick="pickEmail(this,2)">
+              <div class="email-item-top"><span class="email-sender">Mark Thompson</span><span class="email-time">Yesterday</span></div>
+              <div class="email-subj">Cascade SPA — Counterparty signature pages</div>
+              <div class="email-prev">All counterparty signature pages have been received and...</div>
+              <span class="email-tag sig">Signature</span>
+            </div>
+            <div class="email-item" onclick="pickEmail(this,3)">
+              <div class="email-item-top"><span class="email-sender">Clara Rodriguez</span><span class="email-time">Yesterday</span></div>
+              <div class="email-subj">Insurance certificates — Horizon matter</div>
+              <div class="email-prev">Attached are the insurance certificates for the secured...</div>
+              <span class="email-tag cp">CP Update</span>
+            </div>
+            <div class="email-item" onclick="pickEmail(this,4)">
+              <div class="email-item-top"><span class="email-sender">David Park</span><span class="email-time">Mon</span></div>
+              <div class="email-subj">Summit Bridge — Initial term sheet feedback</div>
+              <div class="email-prev">We have reviewed the term sheet and have the following...</div>
+              <span class="email-tag qry">Query</span>
+            </div>
+          </div>
+          <div class="email-detail" id="emailDetail">
+            <div class="email-detail-subj">RE: Board Resolution — Horizon Holdings Ltd.</div>
+            <div class="email-detail-meta">
+              <div class="avatar avatar-primary">JW</div>
+              <div><div class="email-detail-from">James Whitfield — Meridian Capital Partners</div><div class="email-detail-to">To: Disha Gajjar &lt;disha@lawfirm.com&gt; · CC: matter-horizon@inprovider.com</div></div>
+            </div>
+            <div class="email-body">
+              <p>Dear Disha,</p><br>
+              <p>Please find attached the certified board resolution of Horizon Holdings Ltd. authorizing the entry into the $240,000,000 facility agreement dated 15 January 2024.</p><br>
+              <p>The resolution was passed at a board meeting held on 12 January 2024 and has been certified by the company secretary as a true and accurate record.</p><br>
+              <p>This satisfies Condition Precedent 3.2(a) — Board Resolutions. Please confirm receipt and update the CP schedule accordingly.</p><br>
+              <p>Kind regards,<br>James Whitfield<br>Partner — Meridian Capital Partners LLP</p>
+            </div>
+            <div class="ai-box">
+              <h4><span class="material-icons-outlined">auto_awesome</span> AI Classification & Auto-Update</h4>
+              <p>This email has been classified as a <strong>CP satisfaction notice</strong>. The attached board resolution satisfies CP 3.2(a) in the Horizon matter. The CP tracker has been automatically updated — status changed from "Pending" to "Satisfied".</p>
+              <div class="ai-tags">
+                <span class="ai-tag">CP Satisfied</span>
+                <span class="ai-tag">Board Resolution</span>
+                <span class="ai-tag">Auto-Updated</span>
+              </div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="md-btn md-btn-filled" style="width:auto; border-radius:20px; padding:10px 20px;" onclick="snack('AI is drafting a reply...')">
+                <span class="material-icons-outlined" style="font-size:16px;">auto_awesome</span> AI Draft Reply
+              </button>
+              <button class="chip active" onclick="snack('CP 3.2(a) confirmed as satisfied')">
+                <span class="material-icons-outlined">check_circle</span> Confirm CP Update
+              </button>
+              <button class="chip" onclick="snack('Email forwarded to team')">
+                <span class="material-icons-outlined">forward</span> Forward
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== SPLASH =====
+window.addEventListener('load', () => {
+  setTimeout(() => document.getElementById('splash').classList.add('hidden'), 1200);
+});
+
+// ===== LOGIN =====
+function doLogin() {
+  const s = document.getElementById('splash');
+  s.querySelector('.splash-text').textContent = 'Signing in...';
+  s.classList.remove('hidden');
+  setTimeout(() => { s.querySelector('.splash-text').textContent = 'Loading workspace...'; }, 500);
+  setTimeout(() => {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('app').classList.add('active');
+    s.classList.add('hidden');
+    snack('Welcome back, Disha');
+  }, 1000);
+}
+
+// ===== NAV =====
+function go(page, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('pg-' + page).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if (el) el.classList.add('active');
+  const titles = { dashboard: 'Dashboard', matters: 'Matters', documents: 'Document Extraction', chat: 'AI Assistant', email: 'Email Pipeline' };
+  document.getElementById('hTitle').textContent = titles[page] || page;
+}
+
+// ===== UPLOAD =====
+function doUpload() {
+  const z = document.getElementById('uploadZone');
+  z.innerHTML = '<div class="spinner" style="margin:0 auto 12px;"></div><h3>Processing document...</h3><p>AI is extracting parties, terms, and conditions precedent</p>';
+  setTimeout(() => {
+    z.style.display = 'none';
+    document.getElementById('extractPanel').classList.add('visible');
+    snack('Extraction complete — 23 parties, 14 CPs identified');
+  }, 2000);
+}
+
+// ===== CHAT =====
+const responses = [
+  `Based on my comparison of the <strong>Horizon Facility</strong> and <strong>Oakbridge Credit Agreement</strong>:<br><br><strong>Leverage Ratio Differences:</strong><br>• Horizon: 4.50x stepping down to 4.00x<br>• Oakbridge: 5.00x stepping down to 4.25x<br><br><strong>Key Flag:</strong> Oakbridge has a more lenient initial threshold but a tighter step-down schedule. Shall I generate a side-by-side comparison?`,
+  `The <strong>interest coverage ratio</strong> in Horizon requires <strong>2.50x minimum</strong>, while Oakbridge sets it at <strong>2.00x</strong>. This means Horizon borrowers have less flexibility on interest expenses.<br><br>I can cross-reference with the Cascade Acquisition covenants if you need a three-way comparison.`,
+  `Looking at the CP schedule for <strong>Project Horizon</strong>:<br><br>• <strong>Satisfied:</strong> 18 of 23 CPs<br>• <strong>Pending:</strong> 5 remaining<br>• <strong>Overdue:</strong> 1 (Property valuations — due 3 days ago)<br><br>I've flagged the overdue item. Would you like me to draft a chaser email?`,
+  `Based on the <strong>pgvector RAG search</strong> across all Horizon documents, the relevant clause is in <strong>Section 14.2 — Events of Default</strong>. The MAC clause is broadly drafted with no financial materiality threshold — more borrower-favorable than Oakbridge's $50M qualifier.`
+];
+function sendMsg() {
+  const inp = document.getElementById('chatIn');
+  const msgs = document.getElementById('chatMsgs');
+  const t = inp.value.trim(); if (!t) return;
+  msgs.innerHTML += `<div class="chat-msg user"><div class="avatar avatar-primary avatar-sm" style="flex-shrink:0;">DG</div><div class="chat-bubble">${t}</div></div>`;
+  inp.value = '';
+  const tid = 't' + Date.now();
+  msgs.innerHTML += `<div class="chat-msg ai" id="${tid}"><div class="avatar avatar-primary avatar-sm" style="flex-shrink:0;"><span class="material-icons-outlined" style="font-size:14px;">smart_toy</span></div><div class="chat-bubble"><div class="typing"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div></div></div>`;
+  msgs.scrollTop = msgs.scrollHeight;
+  setTimeout(() => {
+    document.getElementById(tid).remove();
+    msgs.innerHTML += `<div class="chat-msg ai"><div class="avatar avatar-primary avatar-sm" style="flex-shrink:0;"><span class="material-icons-outlined" style="font-size:14px;">smart_toy</span></div><div class="chat-bubble">${responses[Math.floor(Math.random()*responses.length)]}</div></div>`;
+    msgs.scrollTop = msgs.scrollHeight;
+  }, 1500);
+}
+
+// ===== EMAIL DATA =====
+const emails = [
+  { subj:'RE: Board Resolution — Horizon Holdings Ltd.', from:'James Whitfield — Meridian Capital Partners', to:'To: Disha Gajjar · CC: matter-horizon@inprovider.com', ini:'JW',
+    body:'<p>Dear Disha,</p><br><p>Please find attached the certified board resolution of Horizon Holdings Ltd. authorizing the entry into the $240,000,000 facility agreement.</p><br><p>This satisfies Condition Precedent 3.2(a) — Board Resolutions.</p><br><p>Kind regards,<br>James Whitfield<br>Partner — Meridian Capital Partners LLP</p>',
+    ai:'This email has been classified as a <strong>CP satisfaction notice</strong>. The board resolution satisfies CP 3.2(a). The CP tracker has been automatically updated.',
+    tags:['CP Satisfied','Board Resolution','Auto-Updated'] },
+  { subj:'Oakbridge — Draft amendments to Section 8', from:'Sarah Chen — Sterling & Webb LLP', to:'To: Disha Gajjar · CC: matter-oakbridge@inprovider.com', ini:'SC',
+    body:'<p>Hi Disha,</p><br><p>Please review the proposed amendments to Section 8 (Representations and Warranties). The borrower\'s counsel has pushed back on environmental warranty language.</p><br><p>Key areas: 1) Environmental compliance scope, 2) Material litigation threshold $5M → $10M, 3) Tax compliance jurisdictional carve-outs.</p>',
+    ai:'This email contains <strong>amendment proposals</strong> requiring review. I\'ve identified 3 negotiation points in Section 8. Cross-referenced CPs may need updating.',
+    tags:['Amendment','Negotiation','Section 8'] },
+  { subj:'Cascade SPA — Counterparty signature pages', from:'Mark Thompson — Blackwell Advisory', to:'To: Disha Gajjar · CC: matter-cascade@inprovider.com', ini:'MT',
+    body:'<p>Disha,</p><br><p>All 14 counterparty signature pages for the Cascade Holdings Acquisition SPA have now been received.</p><br><p>Please verify against the signing checklist and confirm readiness for completion on Friday.</p>',
+    ai:'All <strong>14 signature pages</strong> confirmed received and matched to signing checklist. CP 2.1 (Execution of SPA) can be marked as satisfied.',
+    tags:['Signatures Complete','Ready for Completion'] },
+  { subj:'Insurance certificates — Horizon matter', from:'Clara Rodriguez — Horizon Holdings', to:'To: Disha Gajjar · CC: matter-horizon@inprovider.com', ini:'CR',
+    body:'<p>Dear Disha,</p><br><p>Attached are the insurance certificates for secured assets: Property $180M, BI 24 months, PL $50M, D&O $25M. All with A-rated carriers per Schedule 4.</p>',
+    ai:'Insurance certificates <strong>verified</strong> against Schedule 4. All coverages meet minimum thresholds. CP 5.3 can be updated to "Satisfied".',
+    tags:['CP Update','Insurance','Verified'] },
+  { subj:'Summit Bridge — Initial term sheet feedback', from:'David Park — Hargreaves Capital', to:'To: Disha Gajjar · CC: matter-summit@inprovider.com', ini:'DP',
+    body:'<p>Disha,</p><br><p>Comments on Summit Bridge term sheet: 1) Pricing SOFR + 325bps, 2) Second-ranking security, 3) Liquidity €25M → €15M, 4) Sweep mechanism clarification needed.</p>',
+    ai:'This contains <strong>4 commercial negotiation points</strong>. Pricing and liquidity covenant need credit committee input. Shall I draft a response memo?',
+    tags:['Term Sheet','Negotiation','Commercial'] }
+];
+function pickEmail(el, i) {
+  document.querySelectorAll('.email-item').forEach(e => e.classList.remove('active'));
+  el.classList.add('active');
+  const d = emails[i];
+  document.getElementById('emailDetail').innerHTML = `
+    <div class="email-detail-subj">${d.subj}</div>
+    <div class="email-detail-meta"><div class="avatar avatar-primary">${d.ini}</div><div><div class="email-detail-from">${d.from}</div><div class="email-detail-to">${d.to}</div></div></div>
+    <div class="email-body">${d.body}</div>
+    <div class="ai-box"><h4><span class="material-icons-outlined">auto_awesome</span> AI Classification & Auto-Update</h4><p>${d.ai}</p><div class="ai-tags">${d.tags.map(t=>`<span class="ai-tag">${t}</span>`).join('')}</div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="md-btn md-btn-filled" style="width:auto;border-radius:20px;padding:10px 20px;" onclick="snack('AI is drafting a reply...')"><span class="material-icons-outlined" style="font-size:16px;">auto_awesome</span> AI Draft Reply</button>
+      <button class="chip active" onclick="snack('CP update confirmed')"><span class="material-icons-outlined">check_circle</span> Confirm</button>
+      <button class="chip" onclick="snack('Forwarded to team')"><span class="material-icons-outlined">forward</span> Forward</button>
+    </div>`;
+}
+
+// ===== SNACKBAR =====
+function snack(text) {
+  const s = document.getElementById('snackbar');
+  document.getElementById('snackbarText').textContent = text;
+  s.classList.add('visible');
+  setTimeout(() => s.classList.remove('visible'), 3500);
+}
+function hideSnackbar() { document.getElementById('snackbar').classList.remove('visible'); }
+
+// ===== CHIPS =====
+document.addEventListener('click', e => {
+  if (e.target.classList.contains('chip') && e.target.closest('.page')) {
+    const parent = e.target.parentElement;
+    if (parent) parent.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    e.target.classList.add('active');
+  }
+});
+</script>
+</body>
+</html>
